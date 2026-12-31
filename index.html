@@ -1,0 +1,1744 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>勁順汽車 - 三合一電子表單與手寫簽名系統</title>
+<style>
+  /* =============================================
+     基礎配色與全域樣式
+     ============================================= */
+  :root {
+    --primary: #1a365d;
+    --primary-light: #2b6cb0;
+    --bg: #f0f4f8;
+    --card-bg: #ffffff;
+    --border: #cbd5e0;
+    --text: #2d3748;
+  }
+
+  * {
+    box-sizing: border-box;
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg);
+    color: var(--text);
+  }
+
+  /* 頂部固定工具列 */
+  .toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--primary);
+    color: white;
+    padding: 12px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  }
+
+  .toolbar h1 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+
+  .toolbar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .toolbar-actions button {
+    background: var(--primary-light);
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 14px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: background 0.2s, transform 0.1s;
+  }
+
+  .toolbar-actions button:hover {
+    background: #3182ce;
+  }
+
+  .toolbar-actions button:active {
+    transform: scale(0.98);
+  }
+
+  .toolbar-actions button.btn-print {
+    background: #2f855a;
+  }
+
+  .toolbar-actions button.btn-print:hover {
+    background: #38a169;
+  }
+
+  .toolbar-actions button.btn-clear {
+    background: #c53030;
+  }
+
+  .toolbar-actions button.btn-clear:hover {
+    background: #e53e3e;
+  }
+
+  /* 主內容容器 */
+  .container {
+    max-width: 1140px;
+    margin: 20px auto;
+    padding: 0 16px 60px;
+  }
+
+  /* 6個分頁籤 (Tabs) */
+  .tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 0;
+    flex-wrap: wrap;
+  }
+
+  .tab-btn {
+    padding: 11px 18px;
+    background: #e2e8f0;
+    border: none;
+    border-radius: 8px 8px 0 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: #4a5568;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .tab-btn:hover {
+    background: #d2dce8;
+    color: var(--primary);
+  }
+
+  .tab-btn.active {
+    background: var(--card-bg);
+    color: var(--primary);
+    border-top: 3px solid var(--primary);
+    box-shadow: 0 -2px 5px rgba(0,0,0,0.05);
+  }
+
+  .panel {
+    display: none;
+    background: var(--card-bg);
+    padding: 24px;
+    border-radius: 0 8px 8px 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+  }
+
+  .panel.active {
+    display: block;
+  }
+
+  .section-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--primary);
+    border-left: 4px solid var(--primary-light);
+    padding-left: 10px;
+    margin: 20px 0 12px;
+  }
+
+  .section-title:first-child {
+    margin-top: 0;
+  }
+
+  .hint {
+    font-size: 13px;
+    color: #2c5282;
+    margin-bottom: 16px;
+    background: #ebf8ff;
+    padding: 10px 14px;
+    border-radius: 6px;
+    border-left: 4px solid #3182ce;
+    line-height: 1.5;
+  }
+
+  /* 表單網格排版 */
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 14px;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .form-group.full {
+    grid-column: 1 / -1;
+  }
+
+  label {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 5px;
+    color: #4a5568;
+  }
+
+  input[type="text"],
+  input[type="number"],
+  input[type="date"],
+  select,
+  textarea {
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 14px;
+    outline: none;
+    background-color: #ffffff;
+    transition: border 0.2s, box-shadow 0.2s;
+  }
+
+  input:focus,
+  select:focus,
+  textarea:focus {
+    border-color: var(--primary-light);
+    box-shadow: 0 0 0 2px rgba(49, 130, 206, 0.18);
+  }
+
+  .checkbox-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+    padding: 6px 0;
+  }
+
+  .checkbox-row label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: normal;
+    cursor: pointer;
+    margin-bottom: 0;
+    font-size: 14px;
+  }
+
+  /* 銷售細項編輯表格 */
+  .table-scroll {
+    overflow-x: auto;
+  }
+
+  .edit-table {
+    width: 100%;
+    min-width: 720px;
+    border-collapse: collapse;
+    margin-top: 8px;
+    font-size: 13px;
+  }
+
+  .edit-table th,
+  .edit-table td {
+    border: 1px solid #cbd5e0;
+    padding: 7px 6px;
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  .edit-table th {
+    background: #edf2f7;
+    color: var(--primary);
+    font-weight: 700;
+  }
+
+  .edit-table input[type="number"],
+  .edit-table input[type="text"] {
+    width: 100%;
+    padding: 5px 6px;
+    font-size: 13px;
+  }
+
+  .edit-table label {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin: 0 4px 0 0;
+    font-weight: normal;
+    cursor: pointer;
+  }
+
+  /* 手寫簽名板 */
+  .sig-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 16px;
+    margin-top: 10px;
+  }
+
+  .sig-card {
+    border: 1px solid #cbd5e0;
+    border-radius: 8px;
+    padding: 12px;
+    background: #f8fafc;
+  }
+
+  .sig-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--primary);
+  }
+
+  .sig-badge {
+    font-size: 11px;
+    background: #e2e8f0;
+    color: #2d3748;
+    padding: 2px 7px;
+    border-radius: 12px;
+    font-weight: 600;
+  }
+
+  .sig-badge.shared {
+    background: #bee3f8;
+    color: #1a365d;
+  }
+
+  .sig-canvas-wrap {
+    border: 2px dashed #a0aec0;
+    background: #ffffff;
+    border-radius: 6px;
+    position: relative;
+    height: 130px;
+    width: 100%;
+    touch-action: none;
+    overflow: hidden;
+  }
+
+  .sig-canvas {
+    width: 100%;
+    height: 100%;
+    cursor: crosshair;
+    display: block;
+  }
+
+  .sig-actions {
+    margin-top: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .sig-status {
+    font-size: 12px;
+    color: #718096;
+  }
+
+  .btn-sm {
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid #cbd5e0;
+    background: white;
+    color: #2d3748;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .btn-sm:hover {
+    background: #edf2f7;
+  }
+
+  /* 自訂確認對話框（取代 alert / confirm） */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    z-index: 999;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .modal-overlay.show {
+    display: flex;
+  }
+
+  .modal-box {
+    background: white;
+    border-radius: 10px;
+    max-width: 380px;
+    width: 100%;
+    padding: 22px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    text-align: center;
+  }
+
+  .modal-box h3 {
+    margin: 0 0 10px;
+    color: var(--primary);
+    font-size: 18px;
+  }
+
+  .modal-box p {
+    margin: 0 0 20px;
+    color: #4a5568;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .modal-btns {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .modal-btns button {
+    padding: 8px 18px;
+    border-radius: 6px;
+    border: none;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .btn-cancel {
+    background: #e2e8f0;
+    color: #2d3748;
+  }
+
+  .btn-confirm-danger {
+    background: #c53030;
+    color: white;
+  }
+
+  /* =============================================
+     列印專區樣式 (標準 A4 原表格格式)
+     ============================================= */
+  .print-area {
+    display: none;
+  }
+
+  .preview-wrapper {
+    overflow-x: auto;
+    background: #d8dee6;
+    padding: 20px 10px;
+    border-radius: 8px;
+  }
+
+  .preview-wrapper .print-page {
+    background: white;
+    border: 1px solid #a0aec0;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.14);
+    width: 210mm;
+    min-height: 297mm;
+    padding: 12mm 14mm;
+    margin: 0 auto 24px;
+    color: #000;
+    box-sizing: border-box;
+    position: relative;
+  }
+
+  @media print {
+    body {
+      background: white !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+    .toolbar,
+    .container,
+    .modal-overlay {
+      display: none !important;
+    }
+    .print-area {
+      display: block !important;
+    }
+    @page {
+      size: A4 portrait;
+      margin: 8mm 10mm;
+    }
+    .print-page {
+      width: 100%;
+      page-break-after: always;
+      break-after: page;
+      padding: 0;
+      color: #000 !important;
+      box-sizing: border-box;
+    }
+    .print-page:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+  }
+
+  /* 原表格排版 CSS */
+  .doc-title {
+    text-align: center;
+    font-size: 20px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    margin: 0 0 4px;
+  }
+
+  .doc-subtitle {
+    text-align: center;
+    font-size: 16px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    margin: 0 0 10px;
+  }
+
+  .doc-meta-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    margin-bottom: 6px;
+    font-weight: bold;
+  }
+
+  .print-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 11.5px;
+    line-height: 1.35;
+  }
+
+  .print-table th,
+  .print-table td {
+    border: 1px solid #000;
+    padding: 4px 6px;
+    vertical-align: middle;
+    word-wrap: break-word;
+  }
+
+  .print-table th {
+    font-weight: bold;
+    background-color: #f2f2f2 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .print-table.compact td,
+  .print-table.compact th {
+    padding: 3px 5px;
+    font-size: 11px;
+  }
+
+  /* 100% 貼合原 PDF 專用微調樣式 */
+  .pdf-border-outer {
+    border: 1.5px solid #000;
+    padding: 0;
+  }
+  .pdf-row-line {
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid #000;
+    min-height: 26px;
+    font-size: 11.5px;
+    padding: 2px 6px;
+  }
+  .pdf-row-line:last-child {
+    border-bottom: none;
+  }
+  .pdf-label {
+    font-weight: bold;
+    white-space: nowrap;
+  }
+  .pdf-val {
+    display: inline-block;
+    min-width: 30px;
+    padding: 0 4px;
+  }
+  .pdf-vdiv {
+    border-left: 1px solid #000;
+    padding-left: 6px;
+    margin-left: 6px;
+    align-self: stretch;
+    display: flex;
+    align-items: center;
+  }
+  .vertical-text-cell {
+    writing-mode: vertical-rl;
+    text-orientation: upright;
+    letter-spacing: 6px;
+    font-weight: bold;
+    text-align: center;
+    vertical-align: middle;
+    font-size: 12px;
+  }
+  .pdf-p1-table th,
+  .pdf-p1-table td {
+    border: 1px solid #000;
+    padding: 3px 5px;
+    font-size: 11.5px;
+    vertical-align: middle;
+  }
+  .pdf-p1-table th {
+    background-color: #f2f2f2 !important;
+    font-weight: bold;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .pdf-p3-table th,
+  .pdf-p3-table td {
+    border: 1.5px solid #000;
+    font-size: 13.5px;
+  }
+  .pdf-p3-table tr.row-std {
+    height: 48px;
+  }
+  .pdf-p3-table tr.row-note {
+    height: 180px;
+  }
+
+  .sig-img-box {
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .sig-img-box img {
+    max-height: 42px;
+    max-width: 130px;
+    object-fit: contain;
+  }
+
+  .sig-inline-box {
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .sig-inline-box img {
+    max-height: 34px;
+    max-width: 120px;
+    object-fit: contain;
+  }
+
+  .notice-box {
+    border: 1px solid #000;
+    padding: 8px 12px;
+    font-size: 12px;
+    line-height: 1.65;
+    margin-bottom: 12px;
+    background-color: #f9f9f9 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .checkbox-print {
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    border: 1px solid #000;
+    text-align: center;
+    line-height: 10px;
+    font-size: 10px;
+    margin-right: 3px;
+    font-weight: bold;
+    vertical-align: middle;
+  }
+
+  .underline-val {
+    display: inline-block;
+    border-bottom: 1px solid #000;
+    min-width: 52px;
+    text-align: center;
+    padding: 0 5px;
+    font-weight: bold;
+  }
+</style>
+</head>
+<body>
+
+<!-- 頂部固定工具列 -->
+<div class="toolbar">
+  <h1>勁順汽車 - 三合一電子表單與手寫簽名系統</h1>
+  <div class="toolbar-actions">
+    <button type="button" onclick="switchTab('preview')">預覽原表格</button>
+    <button type="button" class="btn-print" onclick="printAll()">列印全部三張</button>
+    <button type="button" class="btn-clear" onclick="openResetModal()">清空重填</button>
+  </div>
+</div>
+
+<!-- 主內容區 -->
+<div class="container">
+  <!-- 6個分頁籤 -->
+  <div class="tabs">
+    <button type="button" class="tab-btn active" data-tab="shared" onclick="switchTab('shared')">1. 共用資料（自動帶入三表）</button>
+    <button type="button" class="tab-btn" data-tab="form1" onclick="switchTab('form1')">2. 銷售條件報備單</button>
+    <button type="button" class="tab-btn" data-tab="form2" onclick="switchTab('form2')">3. 尾款報告書</button>
+    <button type="button" class="tab-btn" data-tab="form3" onclick="switchTab('form3')">4. 交車放行確認單</button>
+    <button type="button" class="tab-btn" data-tab="sigs" onclick="switchTab('sigs')">5. 手寫簽名區</button>
+    <button type="button" class="tab-btn" data-tab="preview" onclick="switchTab('preview')">6. 列印預覽</button>
+  </div>
+
+  <!-- TAB 1: 共用資料 -->
+  <div id="tab-shared" class="panel active">
+    <div class="hint">
+      在這裡輸入的資料會<strong>自動同步帶入</strong>「銷售條件報備單」、「車輛銷售尾款報告書」及「交車放行確認單」，大幅減少重複輸入。
+    </div>
+    <div class="section-title">基本契約與客戶資料</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="s_contract">契約編號</label>
+        <input type="text" id="s_contract" oninput="syncAll()" placeholder="例如：JS-2026-0001">
+      </div>
+      <div class="form-group">
+        <label for="s_sales">負責業代 / 銷售顧問 (員編)</label>
+        <input type="text" id="s_sales" oninput="syncAll()" placeholder="例如：王小明 / A123">
+      </div>
+      <div class="form-group">
+        <label for="s_customer">客戶名稱 (訂單人)</label>
+        <input type="text" id="s_customer" oninput="syncAll()" placeholder="例如：陳大華">
+      </div>
+      <div class="form-group">
+        <label for="s_phone">客戶電話</label>
+        <input type="text" id="s_phone" oninput="syncAll()" placeholder="例如：0912-345-678">
+      </div>
+      <div class="form-group">
+        <label for="s_vin">車身號碼 (車身NO)</label>
+        <input type="text" id="s_vin" oninput="syncAll()" placeholder="例如：JS2ZC63S...">
+      </div>
+      <div class="form-group">
+        <label for="s_plate">車牌號碼</label>
+        <input type="text" id="s_plate" oninput="syncAll()" placeholder="例如：ABC-1234">
+      </div>
+    </div>
+
+    <div class="section-title">日期與金額（自動同步）</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="s_delivery_date">預計交車日</label>
+        <input type="date" id="s_delivery_date" onchange="syncAll()">
+      </div>
+      <div class="form-group">
+        <label for="s_pay_date">尾款付清日 / 預計補繳日</label>
+        <input type="date" id="s_pay_date" onchange="syncAll()">
+      </div>
+      <div class="form-group">
+        <label for="s_balance">尚欠車款 / 未收金額 (元)</label>
+        <input type="number" id="s_balance" oninput="syncAll()" placeholder="例如：50000">
+      </div>
+      <div class="form-group">
+        <label for="s_report_date">報告書填寫日期 (預設今日)</label>
+        <input type="date" id="s_report_date" onchange="syncAll()">
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: 銷售條件報備單 -->
+  <div id="tab-form1" class="panel">
+    <div class="section-title">報備單專屬欄位</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="f1_dept">單位</label>
+        <input type="text" id="f1_dept" oninput="syncAll()" placeholder="例如：鳳山營業所">
+      </div>
+      <div class="form-group">
+        <label for="f1_dms">DMS 訂單號碼</label>
+        <input type="text" id="f1_dms" oninput="syncAll()">
+      </div>
+      <div class="form-group">
+        <label for="f1_order_id">訂單人 I.D.</label>
+        <input type="text" id="f1_order_id" oninput="syncAll()">
+      </div>
+      <div class="form-group">
+        <label for="f1_reg_name">領牌人</label>
+        <input type="text" id="f1_reg_name" oninput="syncAll()">
+      </div>
+      <div class="form-group">
+        <label for="f1_reg_id">領牌人 I.D. / 統編</label>
+        <input type="text" id="f1_reg_id" oninput="syncAll()">
+      </div>
+      <div class="form-group">
+        <label for="f1_relation">訂單人與領牌人關係</label>
+        <input type="text" id="f1_relation" oninput="syncAll()" placeholder="例如：本人 / 配偶">
+      </div>
+      <div class="form-group full">
+        <label for="f1_address">戶籍地</label>
+        <input type="text" id="f1_address" oninput="syncAll()">
+      </div>
+      <div class="form-group full">
+        <label for="f1_change_reason">變更車型 / 車色 / 領牌人原因</label>
+        <input type="text" id="f1_change_reason" oninput="syncAll()">
+      </div>
+    </div>
+
+    <div class="section-title">保險與車輛資訊</div>
+    <div class="form-grid">
+      <div class="form-group full">
+        <label>保險選項</label>
+        <div class="checkbox-row">
+          <label><input type="checkbox" id="f1_ins_compulsory" onchange="syncAll()"> 單保強制險</label>
+          <label><input type="checkbox" id="f1_ins_self" onchange="syncAll()"> 完全自行處理</label>
+          <label><input type="checkbox" id="f1_ins_body" onchange="syncAll()"> 車體險：</label>
+          <select id="f1_ins_body_type" onchange="syncAll()">
+            <option value="">--選擇--</option>
+            <option value="甲式">甲式</option>
+            <option value="乙式">乙式</option>
+            <option value="丙式">丙式</option>
+          </select>
+          <label><input type="checkbox" id="f1_ins_other" onchange="syncAll()"> 意外/竊盜/乘客/其它</label>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="f1_ins_co">投保公司</label>
+        <input type="text" id="f1_ins_co" oninput="syncAll()">
+      </div>
+      <div class="form-group">
+        <label for="f1_ins_amt">保險金額 (元)</label>
+        <input type="number" id="f1_ins_amt" oninput="syncAll()">
+      </div>
+      <div class="form-group">
+        <label for="f1_ins_reason">自行處理原因</label>
+        <input type="text" id="f1_ins_reason" oninput="syncAll()">
+      </div>
+      <div class="form-group">
+        <label for="f1_model">車型</label>
+        <input type="text" id="f1_model" oninput="syncAll()" placeholder="例如：SWIFT">
+      </div>
+      <div class="form-group">
+        <label for="f1_color">車色</label>
+        <input type="text" id="f1_color" oninput="syncAll()" placeholder="例如：珍珠白">
+      </div>
+      <div class="form-group full">
+        <label>付款別</label>
+        <div class="checkbox-row">
+          <label><input type="checkbox" id="f1_pay_cash" onchange="syncAll()"> 現金</label>
+          <label><input type="checkbox" id="f1_pay_wire" onchange="syncAll()"> 匯款</label>
+          <label><input type="checkbox" id="f1_pay_card" onchange="syncAll()"> 刷卡</label>
+          <label><input type="checkbox" id="f1_pay_loan" onchange="syncAll()"> 貸款銀行：</label>
+          <select id="f1_loan_bank" onchange="syncAll()">
+            <option value="">--選擇銀行--</option>
+            <option value="台新">台新</option>
+            <option value="和潤">和潤</option>
+            <option value="其它">其它</option>
+          </select>
+          <input type="text" id="f1_loan_other" placeholder="其它銀行名稱" oninput="syncAll()" style="width:150px;">
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="f1_list_price">車輛牌價 ($)</label>
+        <input type="number" id="f1_list_price" oninput="calcInvoice(); syncAll();">
+      </div>
+      <div class="form-group">
+        <label for="f1_discount">現金折讓 ($)</label>
+        <input type="number" id="f1_discount" oninput="calcInvoice(); syncAll();">
+      </div>
+      <div class="form-group">
+        <label for="f1_invoice">發票金額 (自動計算 = 牌價 - 折讓)</label>
+        <input type="number" id="f1_invoice" readonly style="background:#edf2f7; font-weight:bold;">
+      </div>
+      <div class="form-group">
+        <label for="f1_received">已收金額 ($)</label>
+        <input type="number" id="f1_received" oninput="syncAll()">
+      </div>
+      <div class="form-group">
+        <label for="f1_overpaid">溢收金額 ($)</label>
+        <input type="number" id="f1_overpaid" oninput="syncAll()">
+      </div>
+      <div class="form-group">
+        <label for="f1_arrears_reason">欠款領牌原因</label>
+        <input type="text" id="f1_arrears_reason" oninput="syncAll()">
+      </div>
+      <div class="form-group full">
+        <label for="f1_no_gift_reason">無贈送配件原因</label>
+        <input type="text" id="f1_no_gift_reason" oninput="syncAll()">
+      </div>
+    </div>
+
+    <div class="section-title">銷售內容細項（自動計算小計與總計）</div>
+    <div class="table-scroll">
+      <table class="edit-table">
+        <thead>
+          <tr>
+            <th style="width:15%;">項目</th>
+            <th style="width:16%;">金鈴承擔 ($)</th>
+            <th style="width:16%;">公司承擔 ($)</th>
+            <th style="width:31%;">備註說明</th>
+            <th style="width:22%;">使用權限勾選</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>現金折讓</strong></td>
+            <td><input type="number" id="it_0_s" oninput="calcSubtotals()"></td>
+            <td><input type="number" id="it_0_c" oninput="calcSubtotals()"></td>
+            <td><input type="text" id="it_0_n" oninput="syncAll()"></td>
+            <td style="text-align:left;"><label><input type="checkbox" id="auth_0" onchange="syncAll()"> 銷售顧問權限</label></td>
+          </tr>
+          <tr>
+            <td><strong>贈送配件</strong></td>
+            <td><input type="number" id="it_1_s" oninput="calcSubtotals()"></td>
+            <td><input type="number" id="it_1_c" oninput="calcSubtotals()"></td>
+            <td>
+              <div style="margin-bottom:4px;">
+                <label><input type="checkbox" id="acc_libao" onchange="syncAll()"> 立寶門</label>
+                <label><input type="checkbox" id="acc_gaowei" onchange="syncAll()"> 高偉</label>
+              </div>
+              <input type="text" id="it_1_n" oninput="syncAll()" placeholder="配件備註">
+            </td>
+            <td style="text-align:left;"><label><input type="checkbox" id="auth_1" onchange="syncAll()"> 營業所長權限</label></td>
+          </tr>
+          <tr>
+            <td><strong>贈送貼息</strong></td>
+            <td><input type="number" id="it_2_s" oninput="calcSubtotals()"></td>
+            <td><input type="number" id="it_2_c" oninput="calcSubtotals()"></td>
+            <td><input type="text" id="it_2_n" oninput="syncAll()"></td>
+            <td style="text-align:left;"><label><input type="checkbox" id="auth_2" onchange="syncAll()"> 營業經理權限</label></td>
+          </tr>
+          <tr>
+            <td><strong>贈送延保</strong></td>
+            <td><input type="number" id="it_3_s" oninput="calcSubtotals()"></td>
+            <td><input type="number" id="it_3_c" oninput="calcSubtotals()"></td>
+            <td><input type="text" id="it_3_n" oninput="syncAll()"></td>
+            <td style="text-align:left;"><label><input type="checkbox" id="auth_3" onchange="syncAll()"> 營業協理權限</label></td>
+          </tr>
+          <tr>
+            <td><strong>贈送保點</strong></td>
+            <td><input type="number" id="it_4_s" oninput="calcSubtotals()"></td>
+            <td><input type="number" id="it_4_c" oninput="calcSubtotals()"></td>
+            <td><input type="text" id="it_4_n" oninput="syncAll()"></td>
+            <td style="text-align:left;"><label><input type="checkbox" id="auth_4" onchange="syncAll()"> 總部權限</label></td>
+          </tr>
+          <tr>
+            <td><strong>贈送導航</strong></td>
+            <td><input type="number" id="it_5_s" oninput="calcSubtotals()"></td>
+            <td><input type="number" id="it_5_c" oninput="calcSubtotals()"></td>
+            <td><input type="text" id="it_5_n" oninput="syncAll()"></td>
+            <td rowspan="4" style="font-size:12px; color:#718096;">** 由營業經理填寫</td>
+          </tr>
+          <tr>
+            <td><strong>贈送禮券</strong></td>
+            <td><input type="number" id="it_6_s" oninput="calcSubtotals()"></td>
+            <td><input type="number" id="it_6_c" oninput="calcSubtotals()"></td>
+            <td><input type="text" id="it_6_n" oninput="syncAll()"></td>
+          </tr>
+          <tr>
+            <td><strong>購車金</strong></td>
+            <td><input type="number" id="it_7_s" oninput="calcSubtotals()"></td>
+            <td><input type="number" id="it_7_c" oninput="calcSubtotals()"></td>
+            <td><input type="text" id="it_7_n" oninput="syncAll()"></td>
+          </tr>
+          <tr style="font-weight:bold; background:#edf2f7;">
+            <td>小計</td>
+            <td id="sub_s_disp">0</td>
+            <td id="sub_c_disp">0</td>
+            <td>總計：<span id="sub_total_disp">0</span> 元</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB 3: 尾款報告書 -->
+  <div id="tab-form2" class="panel">
+    <div class="hint">
+      本表的「契約編號、車身號碼、客戶名稱、客戶電話、尚欠車款、預計交車日、預計繳清日、報告書填寫日期」皆已從<strong>共用資料</strong>自動帶入（日期會自動轉為民國年）。若需修改請回到分頁 1。
+    </div>
+    <div class="form-grid">
+      <div class="form-group full">
+        <label for="f2_reason">因客戶 _______ 尚欠車款（可自訂原因，留白則自動帶入客戶名稱）</label>
+        <input type="text" id="f2_reason" oninput="syncAll()" placeholder="例如：陳大華（或填寫：等待貸款撥款）">
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: 交車放行確認單 -->
+  <div id="tab-form3" class="panel">
+    <div class="hint">
+      本表的「契約編號、負責業代、客戶名稱、車牌號碼、車身號碼、預計交車日、欠款金額、尾款付清日」皆已從<strong>共用資料</strong>自動帶入。
+    </div>
+    <div class="section-title">放行項目勾選</div>
+    <div class="checkbox-row">
+      <label><input type="checkbox" id="f3_opt_a" onchange="syncAll()"> A. 放行鐵牌</label>
+      <label><input type="checkbox" id="f3_opt_b" onchange="syncAll()"> B. 放行車籍證件</label>
+      <label><input type="checkbox" id="f3_opt_c" onchange="syncAll()"> C. 歸還車主身分證(公司行號)或印章</label>
+    </div>
+    <div class="section-title">放行說明 (延期交車)</div>
+    <div class="form-group full">
+      <textarea id="f3_note" rows="5" oninput="syncAll()" placeholder="請填寫放行說明或延期交車原因..."></textarea>
+    </div>
+  </div>
+
+  <!-- TAB 5: 手寫簽名區 -->
+  <div id="tab-sigs" class="panel">
+    <div class="hint">
+      支援<strong>滑鼠、觸控螢幕、觸控筆 (Apple Pencil 等)</strong>直接手寫簽名。<br>
+      簽好「業代 / 銷售顧問」、「營業所長」、「營業經理」後，會<strong>自動同步帶入三張表格</strong>對應的簽名欄，不需重複簽三次。
+    </div>
+    <div class="sig-grid">
+      <div class="sig-card">
+        <div class="sig-card-header">
+          <span>業代 / 銷售顧問</span>
+          <span class="sig-badge shared">共用帶入三表</span>
+        </div>
+        <div class="sig-canvas-wrap">
+          <canvas id="sig_sales" class="sig-canvas"></canvas>
+        </div>
+        <div class="sig-actions">
+          <span class="sig-status" id="status_sig_sales">尚未簽名</span>
+          <button type="button" class="btn-sm" onclick="clearSig('sig_sales')">清除重簽</button>
+        </div>
+      </div>
+
+      <div class="sig-card">
+        <div class="sig-card-header">
+          <span>營業所長</span>
+          <span class="sig-badge shared">共用帶入三表</span>
+        </div>
+        <div class="sig-canvas-wrap">
+          <canvas id="sig_director" class="sig-canvas"></canvas>
+        </div>
+        <div class="sig-actions">
+          <span class="sig-status" id="status_sig_director">尚未簽名</span>
+          <button type="button" class="btn-sm" onclick="clearSig('sig_director')">清除重簽</button>
+        </div>
+      </div>
+
+      <div class="sig-card">
+        <div class="sig-card-header">
+          <span>營業經理</span>
+          <span class="sig-badge shared">共用帶入三表</span>
+        </div>
+        <div class="sig-canvas-wrap">
+          <canvas id="sig_manager" class="sig-canvas"></canvas>
+        </div>
+        <div class="sig-actions">
+          <span class="sig-status" id="status_sig_manager">尚未簽名</span>
+          <button type="button" class="btn-sm" onclick="clearSig('sig_manager')">清除重簽</button>
+        </div>
+      </div>
+
+      <div class="sig-card">
+        <div class="sig-card-header">
+          <span>協理</span>
+          <span class="sig-badge">報備單用</span>
+        </div>
+        <div class="sig-canvas-wrap">
+          <canvas id="sig_avp" class="sig-canvas"></canvas>
+        </div>
+        <div class="sig-actions">
+          <span class="sig-status" id="status_sig_avp">尚未簽名</span>
+          <button type="button" class="btn-sm" onclick="clearSig('sig_avp')">清除重簽</button>
+        </div>
+      </div>
+
+      <div class="sig-card">
+        <div class="sig-card-header">
+          <span>簽收人</span>
+          <span class="sig-badge">放行單用</span>
+        </div>
+        <div class="sig-canvas-wrap">
+          <canvas id="sig_receiver" class="sig-canvas"></canvas>
+        </div>
+        <div class="sig-actions">
+          <span class="sig-status" id="status_sig_receiver">尚未簽名</span>
+          <button type="button" class="btn-sm" onclick="clearSig('sig_receiver')">清除重簽</button>
+        </div>
+      </div>
+
+      <div class="sig-card">
+        <div class="sig-card-header">
+          <span>會計簽核</span>
+          <span class="sig-badge">放行單用</span>
+        </div>
+        <div class="sig-canvas-wrap">
+          <canvas id="sig_acct" class="sig-canvas"></canvas>
+        </div>
+        <div class="sig-actions">
+          <span class="sig-status" id="status_sig_acct">尚未簽名</span>
+          <button type="button" class="btn-sm" onclick="clearSig('sig_acct')">清除重簽</button>
+        </div>
+      </div>
+
+      <div class="sig-card">
+        <div class="sig-card-header">
+          <span>車管簽核</span>
+          <span class="sig-badge">放行單用</span>
+        </div>
+        <div class="sig-canvas-wrap">
+          <canvas id="sig_car" class="sig-canvas"></canvas>
+        </div>
+        <div class="sig-actions">
+          <span class="sig-status" id="status_sig_car">尚未簽名</span>
+          <button type="button" class="btn-sm" onclick="clearSig('sig_car')">清除重簽</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 6: 列印預覽 -->
+  <div id="tab-preview" class="panel">
+    <div class="hint">
+      以下為 A4 原表格格式的即時預覽。確認內容與簽名無誤後，請點擊右上角「<strong>列印全部三張</strong>」（或按 Ctrl+P / Cmd+P 另存為 PDF）。
+    </div>
+    <div id="preview-container" class="preview-wrapper"></div>
+  </div>
+</div>
+
+<!-- 實際列印容器 -->
+<div id="print-area" class="print-area"></div>
+
+<!-- 自訂清空確認視窗 -->
+<div id="reset-modal" class="modal-overlay">
+  <div class="modal-box">
+    <h3>確認清空重填？</h3>
+    <p>此動作將會清除所有已輸入的表單資料與手寫簽名，且無法復原。</p>
+    <div class="modal-btns">
+      <button type="button" class="btn-cancel" onclick="closeResetModal()">取消</button>
+      <button type="button" class="btn-confirm-danger" onclick="confirmResetForm()">確定清空</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // =============================================
+  // 1. 初始化狀態與簽名板設定
+  // =============================================
+  const sigIds = ['sig_sales', 'sig_director', 'sig_manager', 'sig_avp', 'sig_receiver', 'sig_acct', 'sig_car'];
+  const sigData = {};
+
+  function getTodayISO() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  // 安全設定預設今日日期
+  const reportDateEl = document.getElementById('s_report_date');
+  if (reportDateEl && !reportDateEl.value) {
+    reportDateEl.value = getTodayISO();
+  }
+
+  // =============================================
+  // 2. 分頁切換邏輯
+  // =============================================
+  function switchTab(tabId) {
+    try {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-tab') === tabId);
+      });
+      document.querySelectorAll('.panel').forEach(panel => {
+        panel.classList.toggle('active', panel.id === `tab-${tabId}`);
+      });
+
+      if (tabId === 'sigs') {
+        setTimeout(resizeAllCanvases, 60);
+      }
+      if (tabId === 'preview') {
+        syncAll();
+      }
+    } catch (err) {
+      console.error('切換分頁發生錯誤：', err);
+    }
+  }
+
+  // =============================================
+  // 3. 手寫簽名板邏輯（支援滑鼠與觸控）
+  // =============================================
+  function resizeAllCanvases() {
+    sigIds.forEach(id => {
+      const canvas = document.getElementById(id);
+      if (!canvas) return;
+      const wrap = canvas.parentElement;
+      const rect = wrap.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      const prev = sigData[id];
+      canvas.width = Math.round(rect.width);
+      canvas.height = Math.round(rect.height);
+
+      const ctx = canvas.getContext('2d');
+      ctx.lineWidth = 2.5;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#000000';
+
+      if (prev) {
+        const img = new Image();
+        img.onload = () => ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        img.src = prev;
+      }
+    });
+  }
+
+  function initSignaturePads() {
+    sigIds.forEach(id => {
+      const canvas = document.getElementById(id);
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let drawing = false;
+
+      function getPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        const touch = e.touches && e.touches.length > 0 ? e.touches[0] : null;
+        const clientX = touch ? touch.clientX : e.clientX;
+        const clientY = touch ? touch.clientY : e.clientY;
+        return {
+          x: clientX - rect.left,
+          y: clientY - rect.top
+        };
+      }
+
+      function startDraw(e) {
+        e.preventDefault();
+        // 確保畫布尺寸已正確對齊容器
+        if (canvas.width === 0 || canvas.height === 0) {
+          resizeAllCanvases();
+        }
+        drawing = true;
+        const pos = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(pos.x, pos.y);
+      }
+
+      function moveDraw(e) {
+        if (!drawing) return;
+        e.preventDefault();
+        const pos = getPos(e);
+        ctx.lineTo(pos.x, pos.y);
+        ctx.stroke();
+      }
+
+      function endDraw() {
+        if (!drawing) return;
+        drawing = false;
+        sigData[id] = canvas.toDataURL('image/png');
+        const st = document.getElementById(`status_${id}`);
+        if (st) {
+          st.textContent = '已簽名';
+          st.style.color = '#2f855a';
+          st.style.fontWeight = 'bold';
+        }
+        syncAll();
+      }
+
+      canvas.addEventListener('mousedown', startDraw);
+      canvas.addEventListener('mousemove', moveDraw);
+      window.addEventListener('mouseup', endDraw);
+
+      canvas.addEventListener('touchstart', startDraw, { passive: false });
+      canvas.addEventListener('touchmove', moveDraw, { passive: false });
+      window.addEventListener('touchend', endDraw);
+    });
+  }
+
+  function clearSig(id) {
+    const canvas = document.getElementById(id);
+    if (canvas) {
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+    delete sigData[id];
+    const st = document.getElementById(`status_${id}`);
+    if (st) {
+      st.textContent = '尚未簽名';
+      st.style.color = '#718096';
+      st.style.fontWeight = 'normal';
+    }
+    syncAll();
+  }
+
+  function sigImgTag(id) {
+    if (!sigData[id]) return '';
+    return `<img src="${sigData[id]}" alt="簽名">`;
+  }
+
+  // =============================================
+  // 4. 自動計算函式
+  // =============================================
+  function calcInvoice() {
+    const price = Number(document.getElementById('f1_list_price').value) || 0;
+    const disc = Number(document.getElementById('f1_discount').value) || 0;
+    document.getElementById('f1_invoice').value = price - disc;
+  }
+
+  function calcSubtotals() {
+    let sumS = 0;
+    let sumC = 0;
+    for (let i = 0; i < 8; i++) {
+      sumS += Number(document.getElementById(`it_${i}_s`).value) || 0;
+      sumC += Number(document.getElementById(`it_${i}_c`).value) || 0;
+    }
+    document.getElementById('sub_s_disp').textContent = sumS.toLocaleString();
+    document.getElementById('sub_c_disp').textContent = sumC.toLocaleString();
+    document.getElementById('sub_total_disp').textContent = (sumS + sumC).toLocaleString();
+    syncAll();
+  }
+
+  // =============================================
+  // 5. 資料讀取與日期／金額格式化工具
+  // =============================================
+  function val(id) {
+    const el = document.getElementById(id);
+    if (!el) return '';
+    return el.value.trim();
+  }
+
+  function rawVal(id) {
+    const el = document.getElementById(id);
+    return el ? el.checked : false;
+  }
+
+  function chk(id) {
+    const el = document.getElementById(id);
+    return el && el.checked ? '✓' : '';
+  }
+
+  function fmtNum(v) {
+    if (v === '' || v === null || v === undefined) return '';
+    const num = Number(v);
+    if (isNaN(num)) return '';
+    return num.toLocaleString();
+  }
+
+  function splitROCDate(iso) {
+    if (!iso) return { y: '&nbsp;&nbsp;&nbsp;', m: '&nbsp;&nbsp;', d: '&nbsp;&nbsp;' };
+    const parts = iso.split('-');
+    if (parts.length !== 3) return { y: '&nbsp;&nbsp;&nbsp;', m: '&nbsp;&nbsp;', d: '&nbsp;&nbsp;' };
+    return {
+      y: Number(parts[0]) - 1911,
+      m: Number(parts[1]),
+      d: Number(parts[2])
+    };
+  }
+
+  function fmtADDate(iso) {
+    if (!iso) return '';
+    const parts = iso.split('-');
+    if (parts.length !== 3) return '';
+    return `${parts[0]}/${parts[1]}/${parts[2]}`;
+  }
+
+  // =============================================
+  // 6. 產生三張 A4 原表格 HTML
+  // =============================================
+  function buildPrintHTML() {
+    const contract = val('s_contract');
+    const sales = val('s_sales');
+    const customer = val('s_customer');
+    const phone = val('s_phone');
+    const vin = val('s_vin');
+    const plate = val('s_plate');
+    const delivIso = val('s_delivery_date');
+    const payIso = val('s_pay_date');
+    const reportIso = val('s_report_date');
+    const balance = val('s_balance');
+
+    const delivROC = splitROCDate(delivIso);
+    const payROC = splitROCDate(payIso);
+    const reportROC = splitROCDate(reportIso);
+
+    const f2Reason = val('f2_reason') || customer || '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;';
+
+    let sumS = 0;
+    let sumC = 0;
+    const itemNames = ['現金折讓', '贈送配件', '贈送貼息', '贈送延保', '贈送保點', '贈送導航', '贈送禮券', '購車金'];
+    for (let i = 0; i < 8; i++) {
+      sumS += Number(document.getElementById(`it_${i}_s`).value) || 0;
+      sumC += Number(document.getElementById(`it_${i}_c`).value) || 0;
+    }
+
+    const loanBank = val('f1_loan_bank') === '其它' ? val('f1_loan_other') : val('f1_loan_bank');
+
+    // 第一張：銷售條件報備單（依照 銷售條件報備單_2.docx 精準還原合併儲存格與排列）
+    const page1 = `
+    <div class="print-page">
+      <div class="doc-title" style="font-size:21px; letter-spacing:2px; margin-bottom:8px;">勁順汽車股份有限公司銷售條件報備單</div>
+
+      <table class="print-table pdf-p1-table" style="border:1.5px solid #000;">
+        <colgroup>
+          <col style="width:6%;">
+          <col style="width:6%;">
+          <col style="width:12%;">
+          <col style="width:9%;">
+          <col style="width:9%;">
+          <col style="width:11%;">
+          <col style="width:9%;">
+          <col style="width:8%;">
+          <col style="width:8%;">
+          <col style="width:22%;">
+        </colgroup>
+        <tbody>
+          <tr style="height:28px;">
+            <td colspan="10" style="padding:2px 6px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; white-space:nowrap; font-size:11px; gap:8px;">
+                <span style="flex:1;"><strong>單位：</strong><span class="pdf-val">${val('f1_dept')}</span></span>
+                <span style="flex:1.4;"><strong>銷售顧問／員編：</strong><span class="pdf-val">${sales}</span></span>
+                <span style="flex:1.2;"><strong>契約編號：</strong><span class="pdf-val">${contract}</span></span>
+                <span style="flex:1.2;"><strong>DMS訂單號碼：</strong><span class="pdf-val">${val('f1_dms')}</span></span>
+              </div>
+            </td>
+          </tr>
+          <tr style="height:28px;">
+            <td colspan="6"><strong>訂單人：</strong><span class="pdf-val">${customer}</span></td>
+            <td colspan="4" style="vertical-align:top; font-size:10.5px;"><strong>變更車型.車色.領牌人.事項及原因：</strong><br><span class="pdf-val">${val('f1_change_reason')}</span></td>
+          </tr>
+          <tr style="height:28px;">
+            <td colspan="6"><strong>領牌人：</strong><span class="pdf-val">${val('f1_reg_name')}</span></td>
+            <td style="text-align:center; font-weight:bold;">I.D.<br>統編</td>
+            <td colspan="3">
+              <span class="pdf-val">${[val('f1_order_id'), val('f1_reg_id')].filter(Boolean).join(' / ')}</span>
+            </td>
+          </tr>
+          <tr style="height:26px;">
+            <td colspan="10"><strong>戶籍地：</strong><span class="pdf-val">${val('f1_address')}</span></td>
+          </tr>
+          <tr style="height:26px;">
+            <td colspan="3" style="font-weight:bold; text-align:center;">訂單人與領牌人關係</td>
+            <td colspan="7"><span class="pdf-val">${val('f1_relation')}</span></td>
+          </tr>
+          <tr style="height:28px;">
+            <td colspan="2" rowspan="3" style="text-align:center; font-weight:bold;">保險</td>
+            <td colspan="6">
+              <span class="checkbox-print">${chk('f1_ins_compulsory')}</span>單保強制險（投保公司：<span class="pdf-val">${rawVal('f1_ins_compulsory') ? val('f1_ins_co') : ''}</span>）&nbsp;&nbsp;
+              <span class="checkbox-print">${chk('f1_ins_self')}</span>完全自行處理
+            </td>
+            <td colspan="2" rowspan="2" style="vertical-align:top; font-size:10.5px;"><strong>原因：</strong><span class="pdf-val">${val('f1_ins_reason')}</span></td>
+          </tr>
+          <tr style="height:26px;">
+            <td colspan="4">
+              <span class="checkbox-print">${chk('f1_ins_body')}</span>車體險：${val('f1_ins_body_type') || '甲式／乙式／丙式'}
+            </td>
+            <td colspan="2" style="font-size:10.5px;">
+              <span class="checkbox-print">${chk('f1_ins_other')}</span>意外／竊盜／乘客／其它
+            </td>
+          </tr>
+          <tr style="height:26px;">
+            <td colspan="5"><strong>投保公司：</strong><span class="pdf-val">${val('f1_ins_co')}</span></td>
+            <td style="text-align:right; font-weight:bold;">金額：</td>
+            <td colspan="2"><span class="pdf-val">${fmtNum(val('f1_ins_amt'))}</span></td>
+          </tr>
+          <tr style="height:28px;">
+            <td style="text-align:center; font-weight:bold;">車型</td>
+            <td colspan="3"><span class="pdf-val">${val('f1_model')}</span></td>
+            <td style="text-align:center; font-weight:bold;">車色</td>
+            <td colspan="2"><span class="pdf-val">${val('f1_color')}</span></td>
+            <td colspan="3"><strong>車身NO：</strong><span class="pdf-val">${vin}</span></td>
+          </tr>
+          <tr style="height:28px;">
+            <td colspan="2" style="text-align:center; font-weight:bold;">付款別：</td>
+            <td colspan="8">
+              <span class="checkbox-print">${chk('f1_pay_cash')}</span>現金 &nbsp;
+              <span class="checkbox-print">${chk('f1_pay_wire')}</span>匯款 &nbsp;
+              <span class="checkbox-print">${chk('f1_pay_card')}</span>刷卡 &nbsp;
+              <span class="checkbox-print">${chk('f1_pay_loan')}</span>貸款勾選銀行（${loanBank || '台新／和潤／其它'}）
+            </td>
+          </tr>
+          <tr style="height:28px;">
+            <td colspan="2" style="text-align:center; font-weight:bold;">發票金額：</td>
+            <td colspan="8">
+              車輛牌價（＄ <strong>${fmtNum(val('f1_list_price'))}</strong> ）－ 現金折讓（＄ <strong>${fmtNum(val('f1_discount'))}</strong> ）＝ $ <strong>${fmtNum(val('f1_invoice'))}</strong>
+            </td>
+          </tr>
+          <tr style="height:28px;">
+            <td colspan="10" style="padding:2px 6px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; white-space:nowrap; font-size:10.5px;">
+                <span>已收金額：＄ <strong>${fmtNum(val('f1_received'))}</strong></span>
+                <span>未收金額：＄ <strong>${fmtNum(balance)}</strong></span>
+                <span>溢收金額：＄ <strong>${fmtNum(val('f1_overpaid'))}</strong></span>
+                <span>預計交車日：<strong>${fmtADDate(delivIso)}</strong></span>
+                <span>預計補繳日：<strong>${fmtADDate(payIso)}</strong></span>
+              </div>
+            </td>
+          </tr>
+          <tr style="height:40px;">
+            <td colspan="10" style="padding:2px 6px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; height:100%;">
+                <div style="flex:1;"><strong>欠款領牌原因：</strong><span class="pdf-val">${val('f1_arrears_reason')}</span></div>
+                <div style="display:flex; align-items:center; border-left:1px solid #000; padding-left:8px; width:210px; height:100%;">
+                  <strong>業代簽章：</strong>
+                  <div class="sig-inline-box" style="flex:1; height:34px;">${sigImgTag('sig_sales')}</div>
+                </div>
+              </div>
+            </td>
+          </tr>
+          <tr style="height:28px;">
+            <td colspan="10"><strong>無贈送配件原因：</strong><span class="pdf-val">${val('f1_no_gift_reason')}</span></td>
+          </tr>
+
+          <!-- 銷售內容 / 交易細項 -->
+          <tr style="height:28px; background:#f2f2f2;">
+            <th colspan="3" style="text-align:left; padding-left:8px;">銷售內容：</th>
+            <th colspan="2">金鈴承擔</th>
+            <th>公司承擔</th>
+            <th colspan="3">備註說明</th>
+            <th style="white-space:nowrap;">使用權限說明（勾V）</th>
+          </tr>
+          ${itemNames.map((name, i) => {
+            const s = Number(document.getElementById(`it_${i}_s`).value) || 0;
+            const c = Number(document.getElementById(`it_${i}_c`).value) || 0;
+            let note = val(`it_${i}_n`);
+            if (i === 1) {
+              note = `<span class="checkbox-print">${chk('acc_libao')}</span>立寶門 &nbsp;&nbsp;<span class="checkbox-print">${chk('acc_gaowei')}</span>高偉 ${note}`;
+            }
+            const leftCatCell = i === 0
+              ? `<td colspan="2" rowspan="9" class="vertical-text-cell" style="background:#f7f7f7 !important;">交易細項</td>`
+              : '';
+            const rightAuthCell = i === 0
+              ? `<td rowspan="9" style="vertical-align:top; padding:10px 8px; line-height:2.2; white-space:nowrap;">
+                  <div><span class="checkbox-print">${chk('auth_0')}</span>銷售顧問權限</div>
+                  <div><span class="checkbox-print">${chk('auth_1')}</span>營業所長權限</div>
+                  <div><span class="checkbox-print">${chk('auth_2')}</span>營業經理權限</div>
+                  <div><span class="checkbox-print">${chk('auth_3')}</span>營業協理權限</div>
+                  <div><span class="checkbox-print">${chk('auth_4')}</span>總部權限</div>
+                  <div style="margin-top:8px; font-size:11px;">＊＊由營業經理填寫</div>
+                </td>`
+              : '';
+            return `
+              <tr style="height:32px;">
+                ${leftCatCell}
+                <td style="text-align:center; font-weight:bold;">${name}</td>
+                <td colspan="2" style="text-align:right; padding-right:8px;">${s ? fmtNum(s) : ''}</td>
+                <td style="text-align:right; padding-right:8px;">${c ? fmtNum(c) : ''}</td>
+                <td colspan="3">${note}</td>
+                ${rightAuthCell}
+              </tr>`;
+          }).join('')}
+          <tr style="height:32px; font-weight:bold; background:#f2f2f2;">
+            <td style="text-align:center;">小計</td>
+            <td colspan="2" style="text-align:right; padding-right:8px;">${fmtNum(sumS)}</td>
+            <td style="text-align:right; padding-right:8px;">${fmtNum(sumC)}</td>
+            <td colspan="3" style="padding-left:8px;">總計：${fmtNum(sumS + sumC)}</td>
+          </tr>
+
+          <!-- 聲明與底部兩列簽章 -->
+          <tr style="height:44px;">
+            <td colspan="10" style="font-size:11.5px; line-height:1.55; padding:6px 10px;">
+              以上銷售交易報備事項，經向公司申請後，確實全為贈送或折讓予客戶，如有向公司不實申請．或客戶未確實取得上述品項．以及造成客訴等情形，相關人員須負全部責任。
+            </td>
+          </tr>
+          <tr style="height:68px;">
+            <td colspan="10" style="padding:4px 12px;">
+              <div style="display:flex; align-items:center; justify-content:space-between;">
+                <div style="display:flex; align-items:center; width:48%;">
+                  <strong>銷售顧問確認簽章：</strong>
+                  <div class="sig-inline-box" style="flex:1; height:56px;">${sigImgTag('sig_sales')}</div>
+                </div>
+                <div style="display:flex; align-items:center; width:48%;">
+                  <strong>營業所長確認簽章：</strong>
+                  <div class="sig-inline-box" style="flex:1; height:56px;">${sigImgTag('sig_director')}</div>
+                </div>
+              </div>
+            </td>
+          </tr>
+          <tr style="height:68px;">
+            <td colspan="10" style="padding:4px 12px;">
+              <div style="display:flex; align-items:center; justify-content:space-between;">
+                <div style="display:flex; align-items:center; width:48%;">
+                  <strong>營業經理確認簽章：</strong>
+                  <div class="sig-inline-box" style="flex:1; height:56px;">${sigImgTag('sig_manager')}</div>
+                </div>
+                <div style="display:flex; align-items:center; width:48%;">
+                  <strong>協理確認簽章：</strong>
+                  <div class="sig-inline-box" style="flex:1; height:56px;">${sigImgTag('sig_avp')}</div>
+                </div>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>`;
+
+    // 第二張：車輛銷售尾款報告書（依照 勁順汽車車款尾款報告書.docx 精準還原）
+    const page2 = `
+    <div class="print-page">
+      <div style="text-align:center; margin-top:6px; margin-bottom:10px;">
+        <svg width="78" height="44" viewBox="0 0 100 60" xmlns="http://www.w3.org/2000/svg" aria-label="SUZUKI">
+          <path d="M50 3 L80 21 L59 33 L80 45 L50 57 L20 39 L41 27 L20 15 Z" fill="#111"/>
+          <path d="M50 11 L70 23 L50 34 L30 22 Z" fill="#fff"/>
+          <path d="M50 26 L70 38 L50 49 L30 37 Z" fill="#fff"/>
+        </svg>
+        <div style="font-size:16px; font-weight:900; letter-spacing:3px; margin-top:2px;">SUZUKI</div>
+      </div>
+
+      <div class="doc-title" style="font-size:24px; letter-spacing:4px; margin-bottom:4px;">勁順汽車股份有限公司</div>
+      <div class="doc-subtitle" style="font-size:21px; letter-spacing:4px; margin-bottom:28px;">車輛銷售尾款報告書</div>
+
+      <div style="font-size:17px; line-height:2.4; padding:0 18px;">
+        <div><strong>契約編號</strong><span class="underline-val" style="min-width:260px; margin-left:16px;">${contract}</span></div>
+        <div><strong>車身號碼</strong><span class="underline-val" style="min-width:260px; margin-left:16px;">${vin}</span></div>
+        <div><strong>客戶名稱</strong><span class="underline-val" style="min-width:260px; margin-left:16px;">${customer}</span></div>
+        <div><strong>客戶電話</strong><span class="underline-val" style="min-width:260px; margin-left:16px;">${phone}</span></div>
+      </div>
+
+      <div style="margin-top:34px; padding:0 18px; font-size:17.5px; line-height:2.7; letter-spacing:0.5px;">
+        因客戶 <span class="underline-val" style="min-width:190px;">${f2Reason}</span><br>
+        尚欠車款新台幣 <span class="underline-val" style="min-width:180px;">${fmtNum(balance)}</span> 元，<br>
+        預計 <span class="underline-val" style="min-width:60px;">${delivROC.y}</span> 年
+        <span class="underline-val" style="min-width:46px;">${delivROC.m}</span> 月
+        <span class="underline-val" style="min-width:46px;">${delivROC.d}</span> 日交車，於交車時客戶一併付清。<br>
+        本人（承諾人）於 <span class="underline-val" style="min-width:60px;">${payROC.y}</span> 年
+        <span class="underline-val" style="min-width:46px;">${payROC.m}</span> 月
+        <span class="underline-val" style="min-width:46px;">${payROC.d}</span> 日將上述所欠之車款，<br>
+        繳入勁順汽車股份有限公司，若延遲未繳清時，承諾人及連帶保證人願負賠償及法律責任。
+      </div>
+
+      <div style="margin-top:46px; padding:0 18px; font-size:17px;">
+        <div style="display:flex; align-items:center; height:74px;">
+          <span style="min-width:245px; font-weight:bold;">承諾人（業代親簽）：</span>
+          <div class="sig-img-box" style="flex:1; height:64px; justify-content:flex-start; border-bottom:1px solid #000;">${sigImgTag('sig_sales')}</div>
+        </div>
+        <div style="display:flex; align-items:center; height:74px;">
+          <span style="min-width:245px; font-weight:bold;">連帶保證人人（所長親簽）：</span>
+          <div class="sig-img-box" style="flex:1; height:64px; justify-content:flex-start; border-bottom:1px solid #000;">${sigImgTag('sig_director')}</div>
+        </div>
+        <div style="display:flex; align-items:center; height:74px;">
+          <span style="min-width:245px; font-weight:bold;">連帶保證人人（經理親簽）：</span>
+          <div class="sig-img-box" style="flex:1; height:64px; justify-content:flex-start; border-bottom:1px solid #000;">${sigImgTag('sig_manager')}</div>
+        </div>
+      </div>
+
+      <div style="text-align:center; font-size:21px; font-weight:bold; margin-top:78px; letter-spacing:5px;">
+        中華民國 &nbsp;&nbsp; ${reportROC.y} &nbsp;&nbsp; 年 &nbsp;&nbsp; ${reportROC.m} &nbsp;&nbsp; 月 &nbsp;&nbsp; ${reportROC.d} &nbsp;&nbsp; 日
+      </div>
+    </div>`;
+
+    // 第三張：交車放行確認單（依照 放行單1.docx 精準還原）
+    const page3 = `
+    <div class="print-page">
+      <div class="doc-title" style="font-size:24px; margin-top:8px; letter-spacing:4px;">勁順汽車股份有限公司</div>
+      <div class="doc-subtitle" style="font-size:21px; margin-top:4px; margin-bottom:18px; letter-spacing:4px;">交車放行確認單</div>
+
+      <div style="margin:12px 0 18px; font-size:15.5px; font-weight:bold; line-height:2.1; padding:0 8px;">
+        <div>A.<span class="checkbox-print" style="width:14px; height:14px; line-height:13px; margin-left:4px;">${chk('f3_opt_a')}</span>放行鐵牌</div>
+        <div>B.<span class="checkbox-print" style="width:14px; height:14px; line-height:13px; margin-left:4px;">${chk('f3_opt_b')}</span>放行車籍證件</div>
+        <div>C.<span class="checkbox-print" style="width:14px; height:14px; line-height:13px; margin-left:4px;">${chk('f3_opt_c')}</span>歸還車主身分證（公司行號）或印章</div>
+      </div>
+
+      <div class="notice-box" style="font-size:13.5px; line-height:1.85; border:1.5px solid #000; padding:10px 14px; margin-bottom:18px;">
+        <strong>提醒：1．</strong>放行時間配合管理部上班時間，請提前來電確認<br>
+        <strong>提醒：2．</strong>放行前務必先簽核到營業經理同意，證件才能准允放行。<br>
+        <strong>提醒：3．</strong>所長務必與業代確實做到交車當天要收齊尾款及銀行上班日匯入勁順帳戶<br>
+        <strong>提醒：4．</strong>若業務有要延期順延交車，請業務當天先報備所長，<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;由所長呈報經理同意後，提供對話清楚內容回覆管理部
+      </div>
+
+      <table class="print-table pdf-p3-table">
+        <tr class="row-std">
+          <th style="width:19%;">契約編號</th>
+          <td style="width:31%;">${contract}</td>
+          <th style="width:19%;">負責業代</th>
+          <td style="width:31%;">${sales}</td>
+        </tr>
+        <tr class="row-std">
+          <th>客戶名稱</th>
+          <td>${customer}</td>
+          <th>所長同意簽名</th>
+          <td><div class="sig-inline-box" style="height:42px;">${sigImgTag('sig_director')}</div></td>
+        </tr>
+        <tr class="row-std" style="height:64px;">
+          <th>車牌號碼<br>／車身號碼</th>
+          <td style="padding:6px 8px;">
+            <div>${plate}</div>
+            <div style="border-top:1px dashed #666; margin-top:4px; padding-top:4px;">${vin}</div>
+          </td>
+          <th>經理同意簽名</th>
+          <td><div class="sig-inline-box" style="height:56px;">${sigImgTag('sig_manager')}</div></td>
+        </tr>
+        <tr class="row-std">
+          <th>預計交車日</th>
+          <td>${fmtADDate(delivIso)}</td>
+          <th>簽收人</th>
+          <td><div class="sig-inline-box" style="height:42px;">${sigImgTag('sig_receiver')}</div></td>
+        </tr>
+        <tr class="row-std">
+          <th>欠款金額</th>
+          <td>${balance ? '$ ' + fmtNum(balance) : ''}</td>
+          <th>會計簽核</th>
+          <td><div class="sig-inline-box" style="height:42px;">${sigImgTag('sig_acct')}</div></td>
+        </tr>
+        <tr class="row-std">
+          <th>尾款付清日</th>
+          <td>${fmtADDate(payIso)}</td>
+          <th>車管簽核</th>
+          <td><div class="sig-inline-box" style="height:42px;">${sigImgTag('sig_car')}</div></td>
+        </tr>
+        <tr class="row-note">
+          <th>放行說明<br>（延期交車）</th>
+          <td colspan="3" style="vertical-align:top; white-space:pre-wrap; padding:12px;">${val('f3_note')}</td>
+        </tr>
+      </table>
+    </div>`;
+
+    return page1 + page2 + page3;
+  }
+
+  // =============================================
+  // 7. 同步預覽與列印操作
+  // =============================================
+  function syncAll() {
+    try {
+      const html = buildPrintHTML();
+      const previewEl = document.getElementById('preview-container');
+      const printEl = document.getElementById('print-area');
+      if (previewEl) previewEl.innerHTML = html;
+      if (printEl) printEl.innerHTML = html;
+    } catch (err) {
+      console.error('同步表格內容時發生錯誤：', err);
+    }
+  }
+
+  function printAll() {
+    syncAll();
+    window.print();
+  }
+
+  // 清空重填（使用自訂 Modal，不使用 confirm）
+  function openResetModal() {
+    document.getElementById('reset-modal').classList.add('show');
+  }
+
+  function closeResetModal() {
+    document.getElementById('reset-modal').classList.remove('show');
+  }
+
+  function confirmResetForm() {
+    document.querySelectorAll('input[type="text"], input[type="number"], input[type="date"], textarea').forEach(el => {
+      el.value = '';
+    });
+    document.querySelectorAll('input[type="checkbox"]').forEach(el => {
+      el.checked = false;
+    });
+    document.querySelectorAll('select').forEach(el => {
+      el.selectedIndex = 0;
+    });
+    document.getElementById('s_report_date').value = getTodayISO();
+    sigIds.forEach(clearSig);
+    calcSubtotals();
+    syncAll();
+    closeResetModal();
+  }
+
+  // 視窗大小改變時保持簽名板比例
+  window.addEventListener('resize', () => {
+    const sigTabActive = document.getElementById('tab-sigs').classList.contains('active');
+    if (sigTabActive) {
+      resizeAllCanvases();
+    }
+  });
+
+  // 啟動初始化
+  initSignaturePads();
+  syncAll();
+</script>
+</body>
+</html>
