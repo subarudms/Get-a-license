@@ -570,6 +570,13 @@
     min-width: 30px;
     padding: 0 4px;
   }
+  /* 報備單輸入文字放大 2pt */
+  .pdf-p1-table .pdf-val,
+  .pdf-p1-table .p1-input-val {
+    font-size: calc(1em + 2pt);
+    font-weight: bold;
+    line-height: 1.2;
+  }
   .pdf-vdiv {
     border-left: 1px solid #000;
     padding-left: 6px;
@@ -1367,6 +1374,12 @@
     }
 
     const loanBank = val('f1_loan_bank') === '其它' ? val('f1_loan_other') : val('f1_loan_bank');
+    const bodyTypeHtml = val('f1_ins_body_type')
+      ? `<span class="p1-input-val">${val('f1_ins_body_type')}</span>`
+      : '甲式／乙式／丙式';
+    const loanBankHtml = loanBank
+      ? `<span class="p1-input-val">${loanBank}</span>`
+      : '台新／和潤／其它';
 
     // 第一張：銷售條件報備單（依照 銷售條件報備單_2.docx 精準還原合併儲存格與排列）
     const page1 = `
@@ -1425,7 +1438,7 @@
           </tr>
           <tr style="height:26px;">
             <td colspan="4">
-              <span class="checkbox-print">${chk('f1_ins_body')}</span>車體險：${val('f1_ins_body_type') || '甲式／乙式／丙式'}
+              <span class="checkbox-print">${chk('f1_ins_body')}</span>車體險：${bodyTypeHtml}
             </td>
             <td colspan="2" style="font-size:10.5px;">
               <span class="checkbox-print">${chk('f1_ins_other')}</span>意外／竊盜／乘客／其它
@@ -1449,23 +1462,23 @@
               <span class="checkbox-print">${chk('f1_pay_cash')}</span>現金 &nbsp;
               <span class="checkbox-print">${chk('f1_pay_wire')}</span>匯款 &nbsp;
               <span class="checkbox-print">${chk('f1_pay_card')}</span>刷卡 &nbsp;
-              <span class="checkbox-print">${chk('f1_pay_loan')}</span>貸款勾選銀行（${loanBank || '台新／和潤／其它'}）
+              <span class="checkbox-print">${chk('f1_pay_loan')}</span>貸款勾選銀行（${loanBankHtml}）
             </td>
           </tr>
           <tr style="height:28px;">
             <td colspan="2" style="text-align:center; font-weight:bold;">發票金額：</td>
             <td colspan="8">
-              車輛牌價（＄ <strong>${fmtNum(val('f1_list_price'))}</strong> ）－ 現金折讓（＄ <strong>${fmtNum(val('f1_discount'))}</strong> ）＝ $ <strong>${fmtNum(val('f1_invoice'))}</strong>
+              車輛牌價（＄ <span class="p1-input-val">${fmtNum(val('f1_list_price'))}</span> ）－ 現金折讓（＄ <span class="p1-input-val">${fmtNum(val('f1_discount'))}</span> ）＝ $ <span class="p1-input-val">${fmtNum(val('f1_invoice'))}</span>
             </td>
           </tr>
           <tr style="height:28px;">
             <td colspan="10" style="padding:2px 6px;">
               <div style="display:flex; align-items:center; justify-content:space-between; white-space:nowrap; font-size:10.5px;">
-                <span>已收金額：＄ <strong>${fmtNum(val('f1_received'))}</strong></span>
-                <span>未收金額：＄ <strong>${fmtNum(balance)}</strong></span>
-                <span>溢收金額：＄ <strong>${fmtNum(val('f1_overpaid'))}</strong></span>
-                <span>預計交車日：<strong>${fmtADDate(delivIso)}</strong></span>
-                <span>預計補繳日：<strong>${fmtADDate(payIso)}</strong></span>
+                <span>已收金額：＄ <span class="p1-input-val">${fmtNum(val('f1_received'))}</span></span>
+                <span>未收金額：＄ <span class="p1-input-val">${fmtNum(balance)}</span></span>
+                <span>溢收金額：＄ <span class="p1-input-val">${fmtNum(val('f1_overpaid'))}</span></span>
+                <span>預計交車日：<span class="p1-input-val">${fmtADDate(delivIso)}</span></span>
+                <span>預計補繳日：<span class="p1-input-val">${fmtADDate(payIso)}</span></span>
               </div>
             </td>
           </tr>
@@ -1484,7 +1497,7 @@
             <td colspan="10"><strong>無贈送配件原因：</strong><span class="pdf-val">${val('f1_no_gift_reason')}</span></td>
           </tr>
 
-          <!-- 銷售內容 / 交易細項 -->
+          <!-- 銷售內容 -->
           <tr style="height:28px; background:#f2f2f2;">
             <th colspan="3" style="text-align:left; padding-left:8px;">銷售內容：</th>
             <th colspan="2">金鈴承擔</th>
@@ -1495,12 +1508,13 @@
           ${itemNames.map((name, i) => {
             const s = Number(document.getElementById(`it_${i}_s`).value) || 0;
             const c = Number(document.getElementById(`it_${i}_c`).value) || 0;
-            let note = val(`it_${i}_n`);
+            const rawNote = val(`it_${i}_n`);
+            let note = rawNote ? `<span class="p1-input-val">${rawNote}</span>` : '';
             if (i === 1) {
               note = `<span class="checkbox-print">${chk('acc_libao')}</span>立寶門 &nbsp;&nbsp;<span class="checkbox-print">${chk('acc_gaowei')}</span>高偉 ${note}`;
             }
             const leftCatCell = i === 0
-              ? `<td colspan="2" rowspan="9" class="vertical-text-cell" style="background:#f7f7f7 !important;">交易細項</td>`
+              ? `<td colspan="2" rowspan="9"></td>`
               : '';
             const rightAuthCell = i === 0
               ? `<td rowspan="9" style="vertical-align:top; padding:10px 8px; line-height:2.2; white-space:nowrap;">
@@ -1516,17 +1530,17 @@
               <tr style="height:32px;">
                 ${leftCatCell}
                 <td style="text-align:center; font-weight:bold;">${name}</td>
-                <td colspan="2" style="text-align:right; padding-right:8px;">${s ? fmtNum(s) : ''}</td>
-                <td style="text-align:right; padding-right:8px;">${c ? fmtNum(c) : ''}</td>
+                <td colspan="2" style="text-align:right; padding-right:8px;"><span class="p1-input-val">${s ? fmtNum(s) : ''}</span></td>
+                <td style="text-align:right; padding-right:8px;"><span class="p1-input-val">${c ? fmtNum(c) : ''}</span></td>
                 <td colspan="3">${note}</td>
                 ${rightAuthCell}
               </tr>`;
           }).join('')}
           <tr style="height:32px; font-weight:bold; background:#f2f2f2;">
             <td style="text-align:center;">小計</td>
-            <td colspan="2" style="text-align:right; padding-right:8px;">${fmtNum(sumS)}</td>
-            <td style="text-align:right; padding-right:8px;">${fmtNum(sumC)}</td>
-            <td colspan="3" style="padding-left:8px;">總計：${fmtNum(sumS + sumC)}</td>
+            <td colspan="2" style="text-align:right; padding-right:8px;"><span class="p1-input-val">${fmtNum(sumS)}</span></td>
+            <td style="text-align:right; padding-right:8px;"><span class="p1-input-val">${fmtNum(sumC)}</span></td>
+            <td colspan="3" style="padding-left:8px;">總計：<span class="p1-input-val">${fmtNum(sumS + sumC)}</span></td>
           </tr>
 
           <!-- 聲明與底部兩列簽章 -->
